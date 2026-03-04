@@ -1,6 +1,12 @@
 class ShortUrlsController < ApplicationController
   # POST /short_urls
   def create
+    if existing_short_url = ShortUrl.find_by(original_url: params[:original_url])
+      return render json: {
+        short_url: "#{request.base_url}/#{existing_short_url.short_code}"
+      }, status: :ok
+    end
+
     code = CodeGenerator.generate
 
     short_url = ShortUrl.new(
